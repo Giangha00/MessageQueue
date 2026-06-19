@@ -1,0 +1,64 @@
+@model IEnumerable<RabbitMqDemo.Models.Article>
+@using RabbitMqDemo.Helpers
+@{
+    ViewData["Title"] = "Danh sách bài báo";
+}
+
+<h2>Danh sách bài báo đã thu thập</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Cập nhật bài báo</a>
+    @if (Model.Any())
+    {
+        <form asp-action="ClearAll" method="post" class="d-inline" onsubmit="return confirm('Xóa tất cả bài báo?');">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-danger">Xóa tất cả</button>
+        </form>
+    }
+</p>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Chưa có bài báo nào. Nhập đầy đủ thông tin và bấm Cập nhật.</p>
+}
+else
+{
+    <div class="row">
+        @foreach (var article in Model)
+        {
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <a asp-action="Detail" asp-route-id="@article.Id" class="text-decoration-none text-dark">
+                    @if (ArticleImageHelper.IsValidImageUrl(article.ImageUrl) || ArticleImageHelper.IsValidImageUrl(article.ListImageUrl))
+                    {
+                        var displayImage = ArticleImageHelper.IsValidImageUrl(article.ImageUrl)
+                            ? article.ImageUrl
+                            : article.ListImageUrl;
+                        <img src="@displayImage" class="card-img-top" alt="@article.Title"
+                             referrerpolicy="no-referrer"
+                             style="max-height: 200px; object-fit: cover;" />
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@article.Title</h5>
+                        <p class="card-text text-truncate" style="max-height: 80px; overflow: hidden;">
+                            @(string.IsNullOrWhiteSpace(article.Content) ? article.ListContent : article.Content)
+                        </p>
+                    </div>
+                    </a>
+                    <div class="card-footer bg-white border-top-0">
+                        <small class="text-muted">
+                            @article.CategoryName |
+                            <a asp-action="Detail" asp-route-id="@article.Id">Xem chi tiết</a> |
+                            <a href="@article.Url" target="_blank">Xem gốc</a>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

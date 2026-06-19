@@ -1,0 +1,31 @@
+﻿@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Hệ thống thu thập báo VnExpress</h1>
+    <p class="lead">Consumer chờ sẵn → Web quét chuyên mục → RabbitMQ → lưu MySQL</p>
+    <a asp-controller="Order" asp-action="Create" class="btn btn-primary btn-lg me-2">Cập nhật bài báo</a>
+    <a asp-controller="Order" asp-action="Index" class="btn btn-outline-secondary btn-lg">Xem kết quả</a>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4">
+        <h4>1. RabbitMQ</h4>
+        <pre class="bg-light p-3">docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3.13-management</pre>
+    </div>
+    <div class="col-md-4">
+        <h4>2. Consumer</h4>
+        <pre class="bg-light p-3">dotnet run --project MessageQueueDemo</pre>
+        <p class="text-muted small">Khởi động Consumer, chờ URL từ RabbitMQ.</p>
+    </div>
+    <div class="col-md-4">
+        <h4>3. Web</h4>
+        <pre class="bg-light p-3">dotnet run --project MessageQueueView</pre>
+        <p class="text-muted small">Nhập đầy đủ các field → bấm <strong>Cập nhật</strong>.</p>
+    </div>
+</div>
+
+<div class="alert alert-info mt-4">
+    <strong>Thứ tự:</strong> RabbitMQ → Consumer (<code>MessageQueueDemo</code>) → Web → nhập form → Cập nhật.
+</div>

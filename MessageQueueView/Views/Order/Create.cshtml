@@ -1,0 +1,75 @@
+@model MessageQueueView.Models.CrawlRequest
+@{
+    ViewData["Title"] = "Cập nhật bài báo";
+}
+
+<h2>Cập nhật bài báo từ chuyên mục</h2>
+<p class="text-muted">
+    Nhập đầy đủ tất cả các field bên dưới, sau đó bấm <strong>Cập nhật</strong>.
+    Hệ thống sẽ quét danh mục → gửi RabbitMQ → Consumer xử lý → lưu MySQL.
+</p>
+
+<form asp-action="Update" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="CategoryName" class="form-label">Tên chuyên mục</label>
+        <input asp-for="CategoryName" class="form-control" placeholder="Khoa học công nghệ" />
+        <span asp-validation-for="CategoryName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="CategoryUrl" class="form-label">URL chuyên mục</label>
+        <input asp-for="CategoryUrl" class="form-control" placeholder="https://vnexpress.net/khoa-hoc-cong-nghe" />
+        <span asp-validation-for="CategoryUrl" class="text-danger"></span>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header">Selector trang danh sách</div>
+        <div class="card-body">
+            <div class="mb-3">
+                <label asp-for="ListSelectors.Title" class="form-label">Tiêu đề</label>
+                <input asp-for="ListSelectors.Title" class="form-control" placeholder=".item-news .title-news a" />
+                <span asp-validation-for="ListSelectors.Title" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ListSelectors.Content" class="form-label">Nội dung tóm tắt</label>
+                <input asp-for="ListSelectors.Content" class="form-control" placeholder=".item-news .description" />
+                <span asp-validation-for="ListSelectors.Content" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ListSelectors.Image" class="form-label">Ảnh</label>
+                <input asp-for="ListSelectors.Image" class="form-control" placeholder=".item-news .thumb-art img" />
+                <span asp-validation-for="ListSelectors.Image" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header">Selector trang chi tiết bài viết</div>
+        <div class="card-body">
+            <div class="mb-3">
+                <label asp-for="DetailSelectors.Title" class="form-label">Tiêu đề</label>
+                <input asp-for="DetailSelectors.Title" class="form-control" placeholder="h1.title-detail" />
+                <span asp-validation-for="DetailSelectors.Title" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="DetailSelectors.Content" class="form-label">Nội dung bài viết</label>
+                <input asp-for="DetailSelectors.Content" class="form-control" placeholder="article.fck_detail" />
+                <span asp-validation-for="DetailSelectors.Content" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="DetailSelectors.Image" class="form-label">Ảnh</label>
+                <input asp-for="DetailSelectors.Image" class="form-control" placeholder="article.fck_detail img" />
+                <span asp-validation-for="DetailSelectors.Image" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Cập nhật</button>
+    <a asp-action="Index" class="btn btn-secondary">Xem kết quả</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
