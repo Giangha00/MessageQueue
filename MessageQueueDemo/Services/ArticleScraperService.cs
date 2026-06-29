@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
-using AngleSharp;
-using AngleSharp.Dom;
+using Fizzler.Systems.HtmlAgilityPack;
+using HtmlAgilityPack;
 using RabbitMqDemo.Models;
 
 namespace RabbitMqDemo.Services;
@@ -43,13 +43,14 @@ public class ArticleScraperService
     }
 
     public IReadOnlyList<CategoryArticlePreview> ExtractListItems(
-        IDocument document,
+        HtmlDocument document,
         ScrapeSelectors selectors,
         string pageUrl)
     {
-        var titles = document.QuerySelectorAll(selectors.Title).ToList();
-        var contents = document.QuerySelectorAll(selectors.Content).ToList();
-        var images = document.QuerySelectorAll(selectors.Image).ToList();
+        var root = document.DocumentNode;
+        var titles = root.QuerySelectorAll(selectors.Title).ToList();
+        var contents = root.QuerySelectorAll(selectors.Content).ToList();
+        var images = root.QuerySelectorAll(selectors.Image).ToList();
 
         var results = new List<CategoryArticlePreview>();
         var seenUrls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -64,8 +65,8 @@ public class ArticleScraperService
             results.Add(new CategoryArticlePreview
             {
                 Url = url,
-                Title = titleElement.TextContent.Trim(),
-                Content = i < contents.Count ? contents[i].TextContent.Trim() : string.Empty,
+                Title = titleElement.InnerText.Trim(),
+                Content = i < contents.Count ? contents[i].InnerText.Trim() : string.Empty,
                 ImageUrl = i < images.Count ? GetImageUrlFromElement(images[i], pageUrl) : string.Empty
             });
         }
@@ -73,20 +74,22 @@ public class ArticleScraperService
         return results;
     }
 
-    private async Task<IDocument> LoadDocumentAsync(string url, CancellationToken cancellationToken)
+    private async Task<HtmlDocument> LoadDocumentAsync(string url, CancellationToken cancellationToken)
     {
         var html = await _httpClient.GetStringAsync(url, cancellationToken);
-        var context = BrowsingContext.New(Configuration.Default);
-        return await context.OpenAsync(req => req.Content(html).Address(url), cancellationToken);
+        var document = new HtmlDocument();
+        document.LoadHtml(html);
+        return document;
     }
 
-    private static string ExtractArticleUrl(IElement element, string pageUrl)
+    private static string ExtractArticleUrl(HtmlNode element, string pageUrl)
     {
-        var anchor = element.TagName.Equals("A", StringComparison.OrdinalIgnoreCase)
+        var anchor = element.Name.Equals("a", StringComparison.OrdinalIgnoreCase)
+                     && element.Attributes["href"] != null
             ? element
-            : element.QuerySelector("a[href]") ?? element.Closest("a[href]");
+            : element.QuerySelector("a[href]") ?? FindClosestAnchor(element);
 
-        var href = anchor?.GetAttribute("href");
+        var href = anchor?.GetAttributeValue("href", null);
         if (string.IsNullOrWhiteSpace(href))
             return string.Empty;
 
@@ -94,25 +97,40 @@ public class ArticleScraperService
         return ArticleUrlPattern.IsMatch(absoluteUrl) ? absoluteUrl : string.Empty;
     }
 
-    private static string GetText(IDocument document, string selector)
+    private static HtmlNode? FindClosestAnchor(HtmlNode element)
     {
-        if (string.IsNullOrWhiteSpace(selector))
-            return string.Empty;
+        var current = element.ParentNode;
+        while (current != null)
+        {
+            if (current.Name.Equals("a", StringComparison.OrdinalIgnoreCase)
+                && current.Attributes["href"] != null)
+                return current;
 
-        var element = document.QuerySelector(selector);
-        return element?.TextContent.Trim() ?? string.Empty;
+            current = current.ParentNode;
+        }
+
+        return null;
     }
 
-    private static string GetImageUrl(IDocument document, string selector, string pageUrl)
+    private static string GetText(HtmlDocument document, string selector)
     {
         if (string.IsNullOrWhiteSpace(selector))
             return string.Empty;
 
-        var element = document.QuerySelector(selector);
+        var element = document.DocumentNode.QuerySelector(selector);
+        return element?.InnerText.Trim() ?? string.Empty;
+    }
+
+    private static string GetImageUrl(HtmlDocument document, string selector, string pageUrl)
+    {
+        if (string.IsNullOrWhiteSpace(selector))
+            return string.Empty;
+
+        var element = document.DocumentNode.QuerySelector(selector);
         return element == null ? string.Empty : GetImageUrlFromElement(element, pageUrl);
     }
 
-    private static string GetImageUrlFromElement(IElement element, string pageUrl)
+    private static string GetImageUrlFromElement(HtmlNode element, string pageUrl)
     {
         return ResolveUrl(
             GetImageSrc(element)
@@ -120,14 +138,14 @@ public class ArticleScraperService
             pageUrl);
     }
 
-    private static string? GetImageSrc(IElement? element)
+    private static string? GetImageSrc(HtmlNode? element)
     {
         if (element == null)
             return null;
 
         foreach (var attr in new[] { "data-src", "data-original", "data-lazy-src", "src" })
         {
-            var value = element.GetAttribute(attr);
+            var value = element.GetAttributeValue(attr, null);
             if (IsUsableImageUrl(value))
                 return value;
         }
@@ -143,10 +161,10 @@ public class ArticleScraperService
         return !url.StartsWith("data:", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static string GetMetaContent(IDocument document, string selector, string pageUrl)
+    private static string GetMetaContent(HtmlDocument document, string selector, string pageUrl)
     {
-        var element = document.QuerySelector(selector);
-        var content = element?.GetAttribute("content");
+        var element = document.DocumentNode.QuerySelector(selector);
+        var content = element?.GetAttributeValue("content", null);
         return ResolveUrl(content, pageUrl);
     }
 

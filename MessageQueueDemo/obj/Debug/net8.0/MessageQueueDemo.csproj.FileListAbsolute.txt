@@ -3,7 +3,6 @@
 /Users/macbook/RiderProjects/HomeWork/MessageQueueDemo/bin/Debug/net8.0/MessageQueueDemo.runtimeconfig.json
 /Users/macbook/RiderProjects/HomeWork/MessageQueueDemo/bin/Debug/net8.0/MessageQueueDemo.dll
 /Users/macbook/RiderProjects/HomeWork/MessageQueueDemo/bin/Debug/net8.0/MessageQueueDemo.pdb
-/Users/macbook/RiderProjects/HomeWork/MessageQueueDemo/bin/Debug/net8.0/AngleSharp.dll
 /Users/macbook/RiderProjects/HomeWork/MessageQueueDemo/bin/Debug/net8.0/RabbitMQ.Client.dll
 /Users/macbook/RiderProjects/HomeWork/MessageQueueDemo/bin/Debug/net8.0/System.IO.Pipelines.dll
 /Users/macbook/RiderProjects/HomeWork/MessageQueueDemo/bin/Debug/net8.0/System.Threading.RateLimiting.dll
@@ -43,3 +42,8 @@
 /Users/macbook/RiderProjects/HomeWork/MessageQueueDemo/bin/Debug/net8.0/System.Text.Json.dll
 /Users/macbook/RiderProjects/HomeWork/MessageQueueDemo/bin/Debug/net8.0/runtimes/browser/lib/net8.0/System.Text.Encodings.Web.dll
 /Users/macbook/RiderProjects/HomeWork/MessageQueueDemo/obj/Debug/net8.0/MessageQueueDemo.csproj.CopyComplete
+/Users/macbook/RiderProjects/HomeWork/MessageQueueDemo/obj/Debug/net8.0/MessageQueueDemo.sourcelink.json
+/Users/macbook/RiderProjects/HomeWork/MessageQueueDemo/bin/Debug/net8.0/HtmlAgilityPack.dll
+/Users/macbook/RiderProjects/HomeWork/MessageQueueDemo/bin/Debug/net8.0/Fizzler.dll
+/Users/macbook/RiderProjects/HomeWork/MessageQueueDemo/bin/Debug/net8.0/Fizzler.Systems.HtmlAgilityPack.dll
+/Users/macbook/RiderProjects/HomeWork/MessageQueueDemo/bin/Debug/net8.0/System.Xml.XPath.XmlDocument.dll

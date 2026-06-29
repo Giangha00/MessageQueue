@@ -14,7 +14,6 @@
 /Users/macbook/RiderProjects/HomeWork/MessageQueueView/bin/Debug/net8.0/MessageQueueView.runtimeconfig.json
 /Users/macbook/RiderProjects/HomeWork/MessageQueueView/bin/Debug/net8.0/MessageQueueView.dll
 /Users/macbook/RiderProjects/HomeWork/MessageQueueView/bin/Debug/net8.0/MessageQueueView.pdb
-/Users/macbook/RiderProjects/HomeWork/MessageQueueView/bin/Debug/net8.0/AngleSharp.dll
 /Users/macbook/RiderProjects/HomeWork/MessageQueueView/bin/Debug/net8.0/RabbitMQ.Client.dll
 /Users/macbook/RiderProjects/HomeWork/MessageQueueView/obj/Debug/net8.0/staticwebassets.build.json
 /Users/macbook/RiderProjects/HomeWork/MessageQueueView/obj/Debug/net8.0/staticwebassets.development.json
@@ -145,3 +144,8 @@
 /Users/macbook/RiderProjects/HomeWork/MessageQueueView/bin/Debug/net8.0/runtimes/browser/lib/net8.0/System.Text.Encodings.Web.dll
 /Users/macbook/RiderProjects/HomeWork/MessageQueueView/bin/Debug/net8.0/MessageQueueDemo.dll
 /Users/macbook/RiderProjects/HomeWork/MessageQueueView/bin/Debug/net8.0/MessageQueueDemo.pdb
+/Users/macbook/RiderProjects/HomeWork/MessageQueueView/obj/Debug/net8.0/MessageQueueView.sourcelink.json
+/Users/macbook/RiderProjects/HomeWork/MessageQueueView/bin/Debug/net8.0/HtmlAgilityPack.dll
+/Users/macbook/RiderProjects/HomeWork/MessageQueueView/bin/Debug/net8.0/Fizzler.dll
+/Users/macbook/RiderProjects/HomeWork/MessageQueueView/bin/Debug/net8.0/Fizzler.Systems.HtmlAgilityPack.dll
+/Users/macbook/RiderProjects/HomeWork/MessageQueueView/bin/Debug/net8.0/System.Xml.XPath.XmlDocument.dll
