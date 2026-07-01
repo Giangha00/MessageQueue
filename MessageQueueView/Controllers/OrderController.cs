@@ -13,24 +13,27 @@ public class OrderController : Controller
     private readonly AppDbContext _dbContext;
     private readonly MessageProducer _messageProducer;
     private readonly ArticleScraperService _scraper;
+    private readonly ILogger<OrderController> _logger;
     private readonly string _rabbitMqHost;
 
     public OrderController(
         AppDbContext dbContext,
         MessageProducer messageProducer,
         ArticleScraperService scraper,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        ILogger<OrderController> logger)
     {
         _dbContext = dbContext;
         _messageProducer = messageProducer;
         _scraper = scraper;
+        _logger = logger;
         _rabbitMqHost = configuration["RabbitMq:HostName"] ?? "localhost";
     }
 
     public async Task<IActionResult> Index()
     {
         var articles = await _dbContext.Articles
-            .OrderByDescending(a => a.CreatedAt)
+            .OrderByDescending(a => a.CrawledAt)
             .ToListAsync();
 
         return View(articles);
@@ -47,7 +50,13 @@ public class OrderController : Controller
 
     public IActionResult Create()
     {
-        return View(new CrawlRequest());
+        return View(new CrawlRequest
+        {
+            CategoryName = VnExpressSelectors.SportsCategoryName,
+            CategoryUrl = VnExpressSelectors.SportsCategoryUrl,
+            ListSelectors = VnExpressSelectors.List,
+            DetailSelectors = VnExpressSelectors.Detail
+        });
     }
 
     [HttpPost]
@@ -57,9 +66,9 @@ public class OrderController : Controller
         ValidateRequest(request);
 
         if (!ModelState.IsValid)
-        {
             return View("Create", request);
-        }
+
+        _logger.LogInformation("Đang thu thập URL từ chuyên mục: {CategoryUrl}", request.CategoryUrl);
 
         var previews = await _scraper.ScrapeCategoryListAsync(request.CategoryUrl, request.ListSelectors);
         if (previews.Count == 0)
@@ -71,12 +80,7 @@ public class OrderController : Controller
         var messages = previews.Select(preview => new ArticleUrlMessage
         {
             Url = preview.Url,
-            CategoryName = request.CategoryName,
-            ListTitle = preview.Title,
-            ListContent = preview.Content,
-            ListImageUrl = preview.ImageUrl,
-            DetailSelectors = request.DetailSelectors,
-            CreatedAt = DateTime.Now
+            DetailSelectors = request.DetailSelectors
         }).ToList();
 
         await _messageProducer.PublishArticleUrlsAsync(messages, _rabbitMqHost);
@@ -102,19 +106,23 @@ public class OrderController : Controller
         if (string.IsNullOrWhiteSpace(request.CategoryUrl))
             ModelState.AddModelError(nameof(request.CategoryUrl), "Vui lòng nhập URL chuyên mục.");
 
-        ValidateSelectorGroup(request.ListSelectors, "ListSelectors", "danh sách");
-        ValidateSelectorGroup(request.DetailSelectors, "DetailSelectors", "chi tiết");
+        ValidateSelectorGroup(request.ListSelectors, "ListSelectors", "danh sách", requireDescription: false);
+        ValidateSelectorGroup(request.DetailSelectors, "DetailSelectors", "chi tiết", requireDescription: true);
     }
 
-    private void ValidateSelectorGroup(ScrapeSelectors selectors, string prefix, string label)
+    private void ValidateSelectorGroup(
+        ScrapeSelectors selectors,
+        string prefix,
+        string label,
+        bool requireDescription)
     {
         if (string.IsNullOrWhiteSpace(selectors.Title))
             ModelState.AddModelError($"{prefix}.Title", $"Vui lòng nhập selector tiêu đề {label}.");
 
+        if (requireDescription && string.IsNullOrWhiteSpace(selectors.Description))
+            ModelState.AddModelError($"{prefix}.Description", $"Vui lòng nhập selector mô tả {label}.");
+
         if (string.IsNullOrWhiteSpace(selectors.Content))
             ModelState.AddModelError($"{prefix}.Content", $"Vui lòng nhập selector nội dung {label}.");
-
-        if (string.IsNullOrWhiteSpace(selectors.Image))
-            ModelState.AddModelError($"{prefix}.Image", $"Vui lòng nhập selector ảnh {label}.");
     }
 }

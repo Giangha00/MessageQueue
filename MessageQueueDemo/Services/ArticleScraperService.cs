@@ -25,7 +25,7 @@ public class ArticleScraperService
         return ExtractListItems(document, listSelectors, categoryUrl);
     }
 
-    public async Task<(string Title, string Content, string ImageUrl)> ScrapeDetailAsync(
+    public async Task<(string Title, string Description, string Content)> ScrapeDetailAsync(
         string url,
         ScrapeSelectors detailSelectors,
         CancellationToken cancellationToken = default)
@@ -33,13 +33,14 @@ public class ArticleScraperService
         var document = await LoadDocumentAsync(url, cancellationToken);
 
         var title = GetText(document, detailSelectors.Title);
+        var description = GetText(document, detailSelectors.Description);
+
+        if (string.IsNullOrWhiteSpace(description))
+            description = GetMetaContent(document, "meta[name='description']", url);
+
         var content = GetText(document, detailSelectors.Content);
-        var imageUrl = GetImageUrl(document, detailSelectors.Image, url);
 
-        if (string.IsNullOrWhiteSpace(imageUrl))
-            imageUrl = GetMetaContent(document, VnExpressSelectors.OgImage, url);
-
-        return (title, content, imageUrl);
+        return (title, description, content);
     }
 
     public IReadOnlyList<CategoryArticlePreview> ExtractListItems(
@@ -48,9 +49,9 @@ public class ArticleScraperService
         string pageUrl)
     {
         var root = document.DocumentNode;
-        var titles = root.QuerySelectorAll(selectors.Title).ToList();
-        var contents = root.QuerySelectorAll(selectors.Content).ToList();
-        var images = root.QuerySelectorAll(selectors.Image).ToList();
+        var titles = QueryAll(root, selectors.Title);
+        var contents = QueryAll(root, selectors.Content);
+        var images = QueryAll(root, selectors.Image);
 
         var results = new List<CategoryArticlePreview>();
         var seenUrls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -72,6 +73,14 @@ public class ArticleScraperService
         }
 
         return results;
+    }
+
+    private static IReadOnlyList<HtmlNode> QueryAll(HtmlNode root, string? selector)
+    {
+        if (string.IsNullOrWhiteSpace(selector))
+            return [];
+
+        return root.QuerySelectorAll(selector).ToList();
     }
 
     private async Task<HtmlDocument> LoadDocumentAsync(string url, CancellationToken cancellationToken)
@@ -164,8 +173,7 @@ public class ArticleScraperService
     private static string GetMetaContent(HtmlDocument document, string selector, string pageUrl)
     {
         var element = document.DocumentNode.QuerySelector(selector);
-        var content = element?.GetAttributeValue("content", null);
-        return ResolveUrl(content, pageUrl);
+        return element?.GetAttributeValue("content", null)?.Trim() ?? string.Empty;
     }
 
     private static string ResolveUrl(string? url, string pageUrl)

@@ -10,7 +10,7 @@
         "projectUniqueName": "/Users/macbook/RiderProjects/HomeWork/MessageQueueDemo/MessageQueueDemo.csproj",
         "projectName": "MessageQueueDemo",
         "projectPath": "/Users/macbook/RiderProjects/HomeWork/MessageQueueDemo/MessageQueueDemo.csproj",
-        "packagesPath": "/var/folders/xp/1bh46jbs55bf2wltvrg91kqw0000gn/T/cursor-sandbox-cache/ddaf60c2e92eb1cca8c0f1c37ced4c43/nuget",
+        "packagesPath": "/Users/macbook/.nuget/packages/",
         "outputPath": "/Users/macbook/RiderProjects/HomeWork/MessageQueueDemo/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
@@ -51,6 +51,10 @@
               "version": "[9.0.0, )"
             },
             "Microsoft.Extensions.DependencyInjection": {
+              "target": "Package",
+              "version": "[9.0.0, )"
+            },
+            "Microsoft.Extensions.Hosting": {
               "target": "Package",
               "version": "[9.0.0, )"
             },

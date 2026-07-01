@@ -1,15 +1,27 @@
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace RabbitMqDemo.Models;
 
 public class Article
 {
     public int Id { get; set; }
-    public string Url { get; set; } = string.Empty;
-    public string ListTitle { get; set; } = string.Empty;
-    public string ListContent { get; set; } = string.Empty;
-    public string ListImageUrl { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(500)]
     public string Title { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(1000)]
+    public string Description { get; set; } = string.Empty;
+
+    [Required]
+    [Column(TypeName = "longtext")]
     public string Content { get; set; } = string.Empty;
-    public string ImageUrl { get; set; } = string.Empty;
-    public string CategoryName { get; set; } = string.Empty;
-    public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+    [Required]
+    [StringLength(500)]
+    public string Url { get; set; } = string.Empty;
+
+    public DateTime CrawledAt { get; set; } = DateTime.UtcNow;
 }

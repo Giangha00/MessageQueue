@@ -3,10 +3,9 @@
     ViewData["Title"] = "Cập nhật bài báo";
 }
 
-<h2>Cập nhật bài báo từ chuyên mục</h2>
+<h2>Cập nhật bài báo từ VnExpress - Thể thao</h2>
 <p class="text-muted">
-    Nhập đầy đủ tất cả các field bên dưới, sau đó bấm <strong>Cập nhật</strong>.
-    Hệ thống sẽ quét danh mục → gửi RabbitMQ → Consumer xử lý → lưu MySQL.
+    Hệ thống sẽ quét chuyên mục Thể thao → gửi URL vào RabbitMQ → Consumer xử lý → lưu MySQL.
 </p>
 
 <form asp-action="Update" method="post">
@@ -14,13 +13,13 @@
 
     <div class="mb-3">
         <label asp-for="CategoryName" class="form-label">Tên chuyên mục</label>
-        <input asp-for="CategoryName" class="form-control" placeholder="Khoa học công nghệ" />
+        <input asp-for="CategoryName" class="form-control" />
         <span asp-validation-for="CategoryName" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
         <label asp-for="CategoryUrl" class="form-label">URL chuyên mục</label>
-        <input asp-for="CategoryUrl" class="form-control" placeholder="https://vnexpress.net/khoa-hoc-cong-nghe" />
+        <input asp-for="CategoryUrl" class="form-control" />
         <span asp-validation-for="CategoryUrl" class="text-danger"></span>
     </div>
 
@@ -28,19 +27,18 @@
         <div class="card-header">Selector trang danh sách</div>
         <div class="card-body">
             <div class="mb-3">
-                <label asp-for="ListSelectors.Title" class="form-label">Tiêu đề</label>
-                <input asp-for="ListSelectors.Title" class="form-control" placeholder=".item-news .title-news a" />
+                <label asp-for="ListSelectors.Title" class="form-label">Tiêu đề (thẻ a)</label>
+                <input asp-for="ListSelectors.Title" class="form-control" />
                 <span asp-validation-for="ListSelectors.Title" class="text-danger"></span>
             </div>
             <div class="mb-3">
                 <label asp-for="ListSelectors.Content" class="form-label">Nội dung tóm tắt</label>
-                <input asp-for="ListSelectors.Content" class="form-control" placeholder=".item-news .description" />
+                <input asp-for="ListSelectors.Content" class="form-control" />
                 <span asp-validation-for="ListSelectors.Content" class="text-danger"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="ListSelectors.Image" class="form-label">Ảnh</label>
-                <input asp-for="ListSelectors.Image" class="form-control" placeholder=".item-news .thumb-art img" />
-                <span asp-validation-for="ListSelectors.Image" class="text-danger"></span>
+                <label asp-for="ListSelectors.Image" class="form-label">Ảnh thumbnail (tùy chọn)</label>
+                <input asp-for="ListSelectors.Image" class="form-control" />
             </div>
         </div>
     </div>
@@ -50,18 +48,18 @@
         <div class="card-body">
             <div class="mb-3">
                 <label asp-for="DetailSelectors.Title" class="form-label">Tiêu đề</label>
-                <input asp-for="DetailSelectors.Title" class="form-control" placeholder="h1.title-detail" />
+                <input asp-for="DetailSelectors.Title" class="form-control" />
                 <span asp-validation-for="DetailSelectors.Title" class="text-danger"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="DetailSelectors.Content" class="form-label">Nội dung bài viết</label>
-                <input asp-for="DetailSelectors.Content" class="form-control" placeholder="article.fck_detail" />
-                <span asp-validation-for="DetailSelectors.Content" class="text-danger"></span>
+                <label asp-for="DetailSelectors.Description" class="form-label">Mô tả ngắn</label>
+                <input asp-for="DetailSelectors.Description" class="form-control" />
+                <span asp-validation-for="DetailSelectors.Description" class="text-danger"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="DetailSelectors.Image" class="form-label">Ảnh</label>
-                <input asp-for="DetailSelectors.Image" class="form-control" placeholder="article.fck_detail img" />
-                <span asp-validation-for="DetailSelectors.Image" class="text-danger"></span>
+                <label asp-for="DetailSelectors.Content" class="form-label">Nội dung bài viết</label>
+                <input asp-for="DetailSelectors.Content" class="form-control" />
+                <span asp-validation-for="DetailSelectors.Content" class="text-danger"></span>
             </div>
         </div>
     </div>

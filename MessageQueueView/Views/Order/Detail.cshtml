@@ -1,43 +1,27 @@
 @model RabbitMqDemo.Models.Article
-@using RabbitMqDemo.Helpers
 @{
     ViewData["Title"] = Model.Title;
-    var displayImage = ArticleImageHelper.IsValidImageUrl(Model.ImageUrl)
-        ? Model.ImageUrl
-        : Model.ListImageUrl;
-    var displayContent = string.IsNullOrWhiteSpace(Model.Content) ? Model.ListContent : Model.Content;
 }
 
 <h2>@Model.Title</h2>
 
 <p class="text-muted">
-    @Model.CategoryName |
-    @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm") |
+    @Model.CrawledAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm") |
     <a href="@Model.Url" target="_blank">Xem trên VnExpress</a>
 </p>
 
-@if (ArticleImageHelper.IsValidImageUrl(displayImage))
-{
-    <img src="@displayImage" class="img-fluid rounded mb-4" alt="@Model.Title"
-         referrerpolicy="no-referrer"
-         style="max-height: 400px; object-fit: cover; width: 100%;" />
-}
-
 <div class="card mb-4">
-    <div class="card-header">Nội dung chi tiết</div>
-    <div class="card-body" style="white-space: pre-wrap; line-height: 1.8;">
-        @displayContent
+    <div class="card-header">Mô tả ngắn</div>
+    <div class="card-body text-muted">
+        @Model.Description
     </div>
 </div>
 
-@if (!string.IsNullOrWhiteSpace(Model.ListContent) && Model.ListContent != Model.Content)
-{
-    <div class="card mb-4">
-        <div class="card-header">Tóm tắt từ trang danh mục</div>
-        <div class="card-body text-muted">
-            @Model.ListContent
-        </div>
+<div class="card mb-4">
+    <div class="card-header">Nội dung đầy đủ</div>
+    <div class="card-body" style="white-space: pre-wrap; line-height: 1.8;">
+        @Model.Content
     </div>
-}
+</div>
 
 <a asp-action="Index" class="btn btn-secondary">← Quay lại danh sách</a>

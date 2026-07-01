@@ -10,4 +10,16 @@ public class AppDbContext : DbContext
     }
 
     public DbSet<Article> Articles => Set<Article>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Article>(entity =>
+        {
+            entity.HasIndex(a => a.Url).IsUnique();
+            entity.Property(a => a.Content).HasColumnType("longtext");
+            entity.Property(a => a.Title).HasMaxLength(500);
+            entity.Property(a => a.Description).HasMaxLength(1000);
+            entity.Property(a => a.Url).HasMaxLength(500);
+        });
+    }
 }
